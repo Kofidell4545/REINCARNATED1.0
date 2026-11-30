@@ -1,0 +1,261 @@
+@import "tailwindcss";
+
+/* The cedi sign (₵) lives in each font's "Latin Extended" file (~90 KB each).
+   This 1.2 KB file holds only that glyph, so prices never pull in the big files. */
+@font-face {
+  font-family: "Cedi";
+  src: url("/fonts/cedi.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+20B5;
+}
+
+/* ───────────────────────────────────────────────
+   REINCARNATED — design tokens
+   Sharp, editorial, monochrome. Zero radius.
+   ─────────────────────────────────────────────── */
+
+:root {
+  --ink: #0a0a0a;
+  --paper: #f5f3ef;
+  --bone: #e9e5de;
+  --stone: #8a857d;
+  --line: #0a0a0a1f;
+  --accent: #b3261e;
+}
+
+@theme inline {
+  /* colors */
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-bone: var(--bone);
+  --color-stone: var(--stone);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+
+  /* type */
+  --font-sans: "Cedi", var(--font-grotesk);
+  --font-serif: "Cedi", var(--font-editorial);
+  --font-condensed: "Cedi", var(--font-oswald);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* sharp everywhere */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+
+  /* editorial tracking */
+  --tracking-editorial: 0.28em;
+  --tracking-tightest: -0.045em;
+
+  --ease-sharp: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Cedi", var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@layer components {
+  /* small caps label used across the UI */
+  .eyebrow {
+    @apply font-sans text-[0.68rem] font-medium uppercase tracking-editorial;
+  }
+
+  /* big editorial display type */
+  .display {
+    @apply font-serif font-normal leading-[0.88] tracking-tightest;
+  }
+
+  /* underline that draws in on hover */
+  .link-sharp {
+    @apply relative inline-block;
+  }
+  .link-sharp::after {
+    content: "";
+    @apply absolute bottom-0 left-0 h-px w-full origin-right scale-x-0 bg-current transition-transform duration-500 ease-sharp;
+  }
+  .link-sharp:hover::after {
+    @apply origin-left scale-x-100;
+  }
+}
+
+/* ───────────── Site header ───────────── */
+
+.site-header {
+  background-color: color-mix(in srgb, var(--paper) 92%, transparent);
+  border-color: var(--line);
+  color: var(--ink);
+  backdrop-filter: blur(12px);
+}
+/* A live campaign bar sits above the header */
+body:has([data-promo-bar]) .site-header {
+  top: 2.25rem;
+}
+/* things that stick just below the header move down with it */
+body:has([data-promo-bar]) .under-header {
+  top: 6.25rem;
+}
+
+/* Pages that open on a dark hero: header floats over it until the visitor scrolls */
+body:has([data-dark-hero]) .site-header:not([data-scrolled="true"]) {
+  background-color: transparent;
+  border-color: transparent;
+  color: #fff;
+  mix-blend-mode: difference;
+  backdrop-filter: none;
+}
+/* the full-colour phoenix would be colour-inverted by the blend, so it only shows on the solid bar */
+body:has([data-dark-hero]) .site-header:not([data-scrolled="true"]) .header-mark {
+  display: none;
+}
+
+/* ───────────── Hero / studio treatments ───────────── */
+
+.text-outline,
+.text-outline-ink {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--paper);
+}
+.text-outline-ink {
+  -webkit-text-stroke-color: var(--ink);
+}
+
+.hero-vignette-light {
+  background: radial-gradient(ellipse at center, transparent 50%, rgb(0 0 0 / 0.1) 100%);
+}
+
+.hero-kenburns-soft {
+  animation: kenburns-soft 9s ease-out forwards;
+}
+
+@keyframes kenburns-soft {
+  from { transform: scale(1.05); }
+  to { transform: scale(1); }
+}
+
+/* film grain */
+.hero-grain {
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.9s steps(4) infinite;
+}
+
+/* studio vignette */
+.hero-vignette {
+  background: radial-gradient(ellipse at center, transparent 35%, rgb(0 0 0 / 0.65) 100%);
+}
+
+/* dotted screen */
+.hero-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.hero-kenburns {
+  animation: kenburns 9s ease-out forwards;
+}
+
+.hero-progress {
+  animation-name: progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.hero-spin {
+  animation: spin 40s linear infinite;
+}
+
+/* ───────────── Campaign motifs ───────────── */
+
+.promo-snow {
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 90px 120px, #fff 50%, transparent 51%),
+    radial-gradient(2.5px 2.5px at 160px 60px, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 230px 170px, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 300px 90px, #fff 50%, transparent 51%);
+  background-size: 320px 220px;
+  animation: snow 14s linear infinite;
+}
+@keyframes snow {
+  from { background-position: 0 0; }
+  to { background-position: 60px 220px; }
+}
+
+.promo-sparkle {
+  background-image:
+    radial-gradient(1.5px 1.5px at 30px 40px, #f5e3a8 50%, transparent 51%),
+    radial-gradient(1px 1px at 120px 90px, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 200px 30px, #f5e3a8 50%, transparent 51%),
+    radial-gradient(1px 1px at 260px 140px, #fff 50%, transparent 51%);
+  background-size: 300px 180px;
+  animation: twinkle 3.5s ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  from { opacity: 0.35; }
+  to { opacity: 0.9; }
+}
+
+.promo-rays {
+  animation: spin 90s linear infinite;
+}
+
+.promo-hearts {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40 58 C20 44 18 30 28 26 C34 24 38 28 40 32 C42 28 46 24 52 26 C62 30 60 44 40 58Z' fill='%23fbe8ec'/%3E%3C/svg%3E");
+  background-size: 80px 80px;
+}
+
+.marquee {
+  animation: marquee 40s linear infinite;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); }
+  75% { transform: translate(-2%, -1%); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes kenburns {
+  from { transform: scale(1.12); }
+  to { transform: scale(1); }
+}
+
+@keyframes progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
