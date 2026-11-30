@@ -19,6 +19,12 @@ export const order = pgTable(
     /** Filled in when a payment provider is connected (Paystack / Hubtel). */
     paymentMethod: text("payment_method"),
     paymentReference: text("payment_reference"),
+    /** When payment was confirmed (Paystack verify or webhook) */
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    /** When the "paid" emails went out: makes notifications send exactly once */
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
+    /** Note for the shop team, e.g. "paid after reservation expired: check stock" */
+    internalNote: text("internal_note"),
     customerName: text("customer_name").notNull(),
     phone: text("phone").notNull(),
     whatsapp: text("whatsapp").notNull(),
@@ -29,6 +35,8 @@ export const order = pgTable(
     notes: text("notes"),
     subtotal: integer("subtotal").notNull(),
     discount: integer("discount").notNull().default(0),
+    /** Discount code used, e.g. REBORN10 */
+    discountCode: text("discount_code"),
     deliveryFee: integer("delivery_fee").notNull().default(0),
     total: integer("total").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

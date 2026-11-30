@@ -18,13 +18,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="grid min-h-svh lg:grid-cols-[240px_1fr]">
       <aside className="flex flex-col gap-8 bg-ink py-6 text-paper lg:sticky lg:top-0 lg:h-svh">
-        <div className="flex items-baseline justify-between px-4">
+        <div className="flex flex-col gap-1 px-4">
           <Link href="/admin" className="flex items-center gap-2 font-serif text-2xl tracking-tight">
             {/* eslint-disable-next-line @next/next/no-img-element -- tiny static mark */}
             <img src="/brand/phoenix-mark-sm.webp" alt="" width={135} height={96} className="h-7 w-auto" />
             REINCARNATED
           </Link>
-          <span className="eyebrow text-paper/40">Admin</span>
+          <span className="eyebrow pl-9 text-[0.6rem] text-paper/40">Admin</span>
         </div>
         <Suspense fallback={<SidebarNav pathname={null} />}>
           <AdminSidebar />

@@ -23,11 +23,11 @@ const items: { label: string; href: string; icon: LucideIcon; soon?: boolean }[]
   { label: "Collections", href: "/admin/collections", icon: Layers },
   { label: "Categories", href: "/admin/categories", icon: FolderTree },
   { label: "Campaigns", href: "/admin/campaigns", icon: Megaphone },
-  { label: "Orders", href: "/admin/orders", icon: ShoppingBag, soon: true },
-  { label: "Customers", href: "/admin/customers", icon: Users, soon: true },
-  { label: "Discounts", href: "/admin/discounts", icon: Tag, soon: true },
-  { label: "Editorial", href: "/admin/editorial", icon: Newspaper, soon: true },
-  { label: "Settings", href: "/admin/settings", icon: Settings, soon: true },
+  { label: "Orders", href: "/admin/orders", icon: ShoppingBag },
+  { label: "Customers", href: "/admin/customers", icon: Users },
+  { label: "Discounts", href: "/admin/discounts", icon: Tag },
+  { label: "Editorial", href: "/admin/editorial", icon: Newspaper },
+  { label: "Settings", href: "/admin/settings", icon: Settings },
 ];
 
 /** Highlights the current section. Must render inside <Suspense> (reads the URL). */

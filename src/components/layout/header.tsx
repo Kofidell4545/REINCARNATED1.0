@@ -7,13 +7,13 @@ import { ArrowRight, Search, X } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { cartCount, openBag, useCart } from "@/lib/cart";
 import { cn } from "@/lib/cn";
-import { helpLinks, primaryNav, site } from "@/lib/site";
+import { helpLinks, primaryNav } from "@/lib/site";
 
 type NavCategory = { name: string; slug: string; count: number };
 
 // The bar floats over the page with mix-blend-difference, so it reads on dark photos and light paper.
 // Menus/search render as siblings (not inside the blended bar) so they show in true colours.
-export function Header({ categories }: { categories: NavCategory[] }) {
+export function Header({ categories, socials }: { categories: NavCategory[]; socials: { instagram: string; tiktok: string } }) {
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const count = cartCount(useCart());
@@ -77,7 +77,7 @@ export function Header({ categories }: { categories: NavCategory[] }) {
         </Container>
       </header>
 
-      <MobileMenu open={menu} onClose={() => setMenu(false)} categories={categories} />
+      <MobileMenu open={menu} onClose={() => setMenu(false)} categories={categories} socials={socials} />
       <SearchOverlay open={search} onClose={() => setSearch(false)} />
     </>
   );
@@ -94,7 +94,7 @@ function useScrolled(threshold: number) {
   );
 }
 
-function MobileMenu({ open, onClose, categories }: { open: boolean; onClose: () => void; categories: NavCategory[] }) {
+function MobileMenu({ open, onClose, categories, socials }: { open: boolean; onClose: () => void; categories: NavCategory[]; socials: { instagram: string; tiktok: string } }) {
   return (
     <div
       id="site-menu"
@@ -152,10 +152,10 @@ function MobileMenu({ open, onClose, categories }: { open: boolean; onClose: () 
               {l.label}
             </Link>
           ))}
-          <a href={site.instagram.url} target="_blank" rel="noreferrer" className="eyebrow text-paper/60">
+          <a href={socials.instagram} target="_blank" rel="noreferrer" className="eyebrow text-paper/60">
             Instagram
           </a>
-          <a href={site.tiktok.url} target="_blank" rel="noreferrer" className="eyebrow text-paper/60">
+          <a href={socials.tiktok} target="_blank" rel="noreferrer" className="eyebrow text-paper/60">
             TikTok
           </a>
         </div>

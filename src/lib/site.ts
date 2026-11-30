@@ -1,21 +1,9 @@
-// Brand-wide settings. Fill in the TODOs with the client's real details.
-
+// Fixed brand facts. Contact details, socials and delivery are edited in Admin → Settings.
 export const site = {
   name: "Reincarnated",
   motto: "Never the same twice",
   established: 2025,
   country: "Ghana",
-  // TODO(client): exact handles
-  instagram: { label: "Instagram", handle: "@reincarnated", url: "https://www.instagram.com/" },
-  tiktok: { label: "TikTok", handle: "@reincarnated", url: "https://www.tiktok.com/" },
-  // TODO(client): real contact details
-  whatsapp: null as string | null, // e.g. "233240000000"
-  email: null as string | null, // e.g. "hello@reincarnated.com"
-  // TODO(client): confirm delivery promises
-  delivery: {
-    accra: "1–2 working days",
-    regions: "2–5 working days",
-  },
 };
 
 export const primaryNav = [

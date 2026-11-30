@@ -29,6 +29,20 @@
       "when": 1795745532586,
       "tag": "0003_promotions",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796050077588,
+      "tag": "0004_order_payment",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796057065571,
+      "tag": "0005_content",
+      "breakpoints": true
     }
   ]
 }

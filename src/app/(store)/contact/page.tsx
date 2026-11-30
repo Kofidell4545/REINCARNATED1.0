@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import { InfoPage } from "@/components/store/info-page";
-import { site } from "@/lib/site";
+import { getSettings } from "@/lib/settings-store";
 
 export const metadata: Metadata = { title: "Contact" };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { contact: c } = await getSettings();
   const channels = [
-    site.whatsapp && { label: "WhatsApp", value: `+${site.whatsapp}`, href: `https://wa.me/${site.whatsapp}` },
-    { label: "Instagram", value: site.instagram.handle, href: site.instagram.url },
-    { label: "TikTok", value: site.tiktok.handle, href: site.tiktok.url },
-    site.email && { label: "Email", value: site.email, href: `mailto:${site.email}` },
+    c.whatsapp && { label: "WhatsApp", value: `+${c.whatsapp}`, href: `https://wa.me/${c.whatsapp}` },
+    c.instagramUrl && { label: "Instagram", value: c.instagramHandle, href: c.instagramUrl },
+    c.tiktokUrl && { label: "TikTok", value: c.tiktokHandle, href: c.tiktokUrl },
+    c.email && { label: "Email", value: c.email, href: `mailto:${c.email}` },
   ].filter(Boolean) as { label: string; value: string; href: string }[];
 
   return (

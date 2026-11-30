@@ -4,60 +4,99 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { asc, eq } from "drizzle-orm";
-import { Check } from "lucide-react";
+import { Check, Clock, X } from "lucide-react";
 import { db } from "@/db";
 import { formatOrderNumber, order, orderItem } from "@/db/schema";
 import { Container } from "@/components/ui/container";
 import { buttonClasses } from "@/components/ui/button";
 import { formatMoney } from "@/lib/money";
+import { CompletePayment } from "@/components/store/complete-payment";
+import { paystackEnabled } from "@/lib/paystack";
+import { RESERVATION_MINUTES } from "@/lib/orders/payments";
 
-export const metadata: Metadata = { title: "Order confirmed", robots: { index: false } };
+export const metadata: Metadata = { title: "Your order", robots: { index: false } };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // The order id is an unguessable UUID, so the link works as a private receipt.
-export default function OrderPage({ params }: PageProps<"/order/[id]">) {
+export default function OrderPage({ params, searchParams }: PageProps<"/order/[id]">) {
   return (
     <Suspense fallback={<Container className="min-h-svh pt-40" />}>
-      <OrderContent params={params} />
+      <OrderContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function OrderContent({ params }: Pick<PageProps<"/order/[id]">, "params">) {
-  const { id } = await params;
+async function OrderContent({ params, searchParams }: Pick<PageProps<"/order/[id]">, "params" | "searchParams">) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
+  const cameBackUnpaid = sp.payment === "incomplete";
   if (!UUID.test(id)) notFound();
   const o = await db.query.order.findFirst({ where: eq(order.id, id), with: { items: { orderBy: [asc(orderItem.name)] } } });
   if (!o) notFound();
 
   return (
     <Container className="max-w-4xl pt-32 pb-24">
-      <div className="grid size-14 place-items-center rounded-full bg-ink text-paper">
-        <Check className="size-6" strokeWidth={1.5} />
-      </div>
-      <span className="eyebrow mt-8 block text-stone">Order {formatOrderNumber(o.number)}</span>
-      <h1 className="mt-3 font-condensed text-6xl leading-[0.9] font-semibold uppercase sm:text-8xl">
-        Thank you,
-        <span className="text-outline-ink block font-light">{o.customerName.split(" ")[0]}.</span>
-      </h1>
-      <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/75">
-        Your order is in and your pieces are reserved. We’ll message you on WhatsApp at <strong className="text-ink">{o.whatsapp}</strong> with
-        payment details (Mobile Money or card) and delivery updates.
-      </p>
-
-      <ol className="mt-12 grid gap-px border border-line bg-line sm:grid-cols-3">
-        {[
-          ["01", "Order received", "Your items are reserved."],
-          ["02", "Payment", "We send a MoMo / card request on WhatsApp."],
-          ["03", "Delivery", "Dispatched once payment is confirmed."],
-        ].map(([n, t, d], i) => (
-          <li key={n} className={i === 0 ? "bg-ink p-5 text-paper" : "bg-paper p-5"}>
-            <span className="font-condensed text-sm opacity-60">{n}</span>
-            <p className="mt-2 font-medium">{t}</p>
-            <p className={`mt-1 text-sm ${i === 0 ? "text-paper/70" : "text-stone"}`}>{d}</p>
-          </li>
-        ))}
-      </ol>
+      {(() => {
+        const paid = o.paymentStatus === "paid";
+        const expired = !paid && o.status === "cancelled";
+        const first = o.customerName.split(" ")[0];
+        const steps = [
+          ["01", "Order placed", "Your items were reserved."],
+          ["02", "Payment", paid ? `Received${o.paymentMethod ? ` · ${o.paymentMethod}` : ""}.` : "Mobile Money or card via Paystack."],
+          ["03", "Delivery", "We’ll message you on WhatsApp when it’s on the way."],
+        ];
+        const reached = paid ? 2 : 1;
+        return (
+          <>
+            <div className={`grid size-14 place-items-center rounded-full ${paid ? "bg-ink text-paper" : expired ? "bg-bone text-stone" : "bg-amber-100 text-amber-800"}`}>
+              {paid ? <Check className="size-6" strokeWidth={1.5} /> : expired ? <X className="size-6" strokeWidth={1.5} /> : <Clock className="size-6" strokeWidth={1.5} />}
+            </div>
+            <span className="eyebrow mt-8 block text-stone">Order {formatOrderNumber(o.number)}</span>
+            <h1 className="mt-3 font-condensed text-6xl leading-[0.9] font-semibold uppercase sm:text-8xl">
+              {paid ? "Thank you," : expired ? "Order" : "Almost there,"}
+              <span className="text-outline-ink block font-light">{expired ? "expired." : `${first}.`}</span>
+            </h1>
+            {paid ? (
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/75">
+                Payment received. Your receipt is on its way to <strong className="text-ink">{o.email}</strong>, and we’ll message you on WhatsApp at{" "}
+                <strong className="text-ink">{o.whatsapp}</strong> when your order ships.
+              </p>
+            ) : expired ? (
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/75">
+                Payment wasn’t completed within {RESERVATION_MINUTES / 60} hours, so these pieces went back on sale. If you were charged, message us
+                with your order number and we’ll sort it out.
+              </p>
+            ) : (
+              <div className="mt-6 max-w-xl">
+                {cameBackUnpaid && (
+                  <p role="status" className="mb-4 border-l-2 border-amber-600 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                    Your payment didn’t go through or couldn’t be confirmed. You can try again below. If you were charged, message us with your order number and we’ll sort it out.
+                  </p>
+                )}
+                <p className="text-lg leading-relaxed text-ink/75">
+                  Your pieces are reserved for {RESERVATION_MINUTES / 60} hours. Complete payment to confirm your order.
+                </p>
+                {paystackEnabled() ? (
+                  <CompletePayment orderId={o.id} amount={formatMoney(o.total)} />
+                ) : (
+                  <p className="mt-4 text-sm text-stone">We’ll message you on WhatsApp at {o.whatsapp} with payment details.</p>
+                )}
+              </div>
+            )}
+            {!expired && (
+              <ol className="mt-12 grid gap-px border border-line bg-line sm:grid-cols-3">
+                {steps.map(([n, t, d], i) => (
+                  <li key={n} className={i < reached ? "bg-ink p-5 text-paper" : "bg-paper p-5"}>
+                    <span className="font-condensed text-sm opacity-60">{n}</span>
+                    <p className="mt-2 font-medium">{t}</p>
+                    <p className={`mt-1 text-sm ${i < reached ? "text-paper/70" : "text-stone"}`}>{d}</p>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </>
+        );
+      })()}
 
       <div className="mt-12 grid gap-10 sm:grid-cols-[1fr_280px]">
         <div>
@@ -101,7 +140,7 @@ async function OrderContent({ params }: Pick<PageProps<"/order/[id]">, "params">
           </div>
           <div>
             <h2 className="eyebrow mb-3 text-stone">Status</h2>
-            <p>Awaiting payment</p>
+            <p>{o.paymentStatus === "paid" ? `Paid · ${o.status === "processing" ? "Preparing your order" : o.status}` : o.status === "cancelled" ? "Expired" : "Awaiting payment"}</p>
           </div>
           <Link href="/shop" className={buttonClasses("outline", "md", "w-full")}>
             Continue shopping

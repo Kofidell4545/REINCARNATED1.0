@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   if (!file.type.startsWith("image/")) return Response.json({ error: "Only images can be uploaded" }, { status: 400 });
   if (file.size > MAX_BYTES) return Response.json({ error: "Image is larger than 12 MB" }, { status: 400 });
 
-  const folder = form.get("folder") === "collections" ? "collections" : "products";
+  const folder = ["collections", "editorial"].includes(String(form.get("folder"))) ? String(form.get("folder")) : "products";
 
   try {
     const input = Buffer.from(await file.arrayBuffer());

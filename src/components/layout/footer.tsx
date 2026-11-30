@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { getCategories } from "@/lib/catalog/store";
 import { helpLinks, site } from "@/lib/site";
+import { getSettings } from "@/lib/settings-store";
 
 async function year() {
   "use cache";
@@ -11,7 +12,8 @@ async function year() {
 }
 
 export async function Footer() {
-  const categories = (await getCategories()).slice(0, 7);
+  const [allCategories, { contact: c }] = await Promise.all([getCategories(), getSettings()]);
+  const categories = allCategories.slice(0, 7);
 
   return (
     <footer className="relative overflow-hidden bg-ink text-paper">
@@ -62,10 +64,10 @@ export async function Footer() {
           <FooterLink href="/account">My account</FooterLink>
         </FooterCol>
         <FooterCol title="Follow">
-          <a href={site.instagram.url} target="_blank" rel="noreferrer" className="group flex items-center gap-2 text-paper/70 hover:text-paper">
+          <a href={c.instagramUrl || "https://www.instagram.com/"} target="_blank" rel="noreferrer" className="group flex items-center gap-2 text-paper/70 hover:text-paper">
             Instagram <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={1.5} />
           </a>
-          <a href={site.tiktok.url} target="_blank" rel="noreferrer" className="group flex items-center gap-2 text-paper/70 hover:text-paper">
+          <a href={c.tiktokUrl || "https://www.tiktok.com/"} target="_blank" rel="noreferrer" className="group flex items-center gap-2 text-paper/70 hover:text-paper">
             TikTok <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={1.5} />
           </a>
           <FooterLink href="/about">About us</FooterLink>

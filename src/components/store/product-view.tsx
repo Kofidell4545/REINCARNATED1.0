@@ -8,11 +8,10 @@ import type { StoreProduct } from "@/lib/catalog/store";
 import { cart } from "@/lib/cart";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/money";
-import { site } from "@/lib/site";
 
 const LOW = 3;
 
-export function ProductView({ product: p, initialColour }: { product: StoreProduct; initialColour?: string }) {
+export function ProductView({ product: p, initialColour, deliveryTimes }: { product: StoreProduct; initialColour?: string; deliveryTimes: { accra: string; other: string } }) {
   const onSale = p.compareAt != null;
   const requested = p.colours.find((c) => c.name === initialColour)?.name;
   const firstColour = requested ?? p.colours.find((c) => p.availableColours.includes(c.name))?.name ?? p.colours[0]?.name ?? "";
@@ -227,7 +226,7 @@ export function ProductView({ product: p, initialColour }: { product: StoreProdu
             </Details>
             <Details title="Delivery">
               <p>
-                Accra: {site.delivery.accra}. Other regions: {site.delivery.regions}. Delivery cost is shown at checkout.{" "}
+                Accra: {deliveryTimes.accra}. Other regions: {deliveryTimes.other}. Delivery cost is shown at checkout.{" "}
                 <Link href="/delivery" className="underline">
                   Delivery info
                 </Link>

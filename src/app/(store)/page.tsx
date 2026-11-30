@@ -5,18 +5,20 @@ import { Container } from "@/components/ui/container";
 import { HeroSlider } from "@/components/home/hero-slider";
 import { ProductCard } from "@/components/store/product-card";
 import { DropCountdown } from "@/components/store/drop-countdown";
-import { heroSlides, type HeroSlide } from "@/content/hero";
+import type { HeroSlide } from "@/content/hero";
+import { getHeroSlides } from "@/lib/editorial";
 import { getLivePromotions } from "@/lib/promotions/store";
 import { getTheme } from "@/lib/promotions/themes";
 import { getActiveProducts, getBestSellers, getCategories, getCollections, toCards, type StoreCard } from "@/lib/catalog/store";
 
 export default async function Home() {
-  const [products, bestSellers, categories, collections, promos] = await Promise.all([
+  const [products, bestSellers, categories, collections, promos, heroSlides] = await Promise.all([
     getActiveProducts(),
     getBestSellers(4),
     getCategories(),
     getCollections(),
     getLivePromotions(),
+    getHeroSlides(),
   ]);
 
   // Live campaigns lead the hero, ahead of the regular slides

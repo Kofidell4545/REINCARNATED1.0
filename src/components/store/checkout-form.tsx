@@ -3,9 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Loader2, Lock } from "lucide-react";
-import { placeOrder } from "@/app/(store)/checkout/actions";
+import { placeOrder, quoteCheckout, type Quote } from "@/app/(store)/checkout/actions";
 import { buttonClasses } from "@/components/ui/button";
 import { cart, cartCount, cartSubtotal, useCart } from "@/lib/cart";
 import { cn } from "@/lib/cn";
@@ -36,6 +36,31 @@ export function CheckoutForm({ defaults }: { defaults: { name: string; email: st
   const [pending, start] = useTransition();
   const [error, setError] = useState<{ message: string; field?: string } | null>(null);
   const [sameWhatsapp, setSameWhatsapp] = useState(true);
+  const [region, setRegion] = useState("Greater Accra");
+  const [codeInput, setCodeInput] = useState("");
+  const [appliedCode, setAppliedCode] = useState<string | null>(null);
+  const [quote, setQuote] = useState<Extract<Quote, { ok: true }> | null>(null);
+  const [quoting, setQuoting] = useState(false);
+
+  // Live totals from the server: current prices, discount code and delivery fee
+  const itemsKey = JSON.stringify(items.map((i) => [i.variantId, i.qty]));
+  useEffect(() => {
+    if (items.length === 0) return;
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      setQuoting(true);
+      const q = await quoteCheckout({ items: items.map((i) => ({ variantId: i.variantId, qty: i.qty })), region, discountCode: appliedCode ?? undefined });
+      if (!cancelled) {
+        setQuote(q.ok ? q : null);
+        setQuoting(false);
+      }
+    }, 150);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- itemsKey captures the bag's contents
+  }, [itemsKey, region, appliedCode]);
 
   if (items.length === 0) {
     return (
@@ -63,6 +88,7 @@ export function CheckoutForm({ defaults }: { defaults: { name: string; email: st
         city: get("city"),
         address: get("address"),
         notes: get("notes"),
+        discountCode: appliedCode && !quote?.codeError ? appliedCode : undefined,
         items: items.map((i) => ({ variantId: i.variantId, qty: i.qty })),
       });
       if (!res.ok) {
@@ -72,11 +98,15 @@ export function CheckoutForm({ defaults }: { defaults: { name: string; email: st
         return;
       }
       cart.clear();
-      router.push(`/order/${res.id}`);
+      // Paystack checkout (MoMo / card). Without a payment link, the order page offers "Complete payment".
+      if (res.payUrl) window.location.assign(res.payUrl);
+      else router.push(`/order/${res.id}`);
     });
   }
 
-  const subtotal = cartSubtotal(items);
+  const subtotal = quote?.subtotal ?? cartSubtotal(items);
+  const total = quote?.total ?? subtotal;
+  const unitFor = (variantId: string, fallback: number) => quote?.lines.find((l) => l.variantId === variantId)?.unit ?? fallback;
 
   return (
     <form onSubmit={onSubmit} className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16" noValidate>
@@ -91,7 +121,7 @@ export function CheckoutForm({ defaults }: { defaults: { name: string; email: st
           <Grid>
             <F label="Full name" name="customerName" autoComplete="name" defaultValue={defaults.name} required error={error?.field === "customerName"} className="sm:col-span-2" />
             <F label="Phone number" name="phone" type="tel" autoComplete="tel" placeholder="024 123 4567" required error={error?.field === "phone"} />
-            <F label="Email (optional)" name="email" type="email" autoComplete="email" defaultValue={defaults.email} error={error?.field === "email"} />
+            <F label="Email (for your receipt)" name="email" type="email" autoComplete="email" defaultValue={defaults.email} required error={error?.field === "email"} />
           </Grid>
           <label className="mt-5 flex items-center gap-3 text-sm">
             <input type="checkbox" checked={sameWhatsapp} onChange={(e) => setSameWhatsapp(e.target.checked)} className="size-4 accent-ink" />
@@ -109,7 +139,7 @@ export function CheckoutForm({ defaults }: { defaults: { name: string; email: st
           <Grid>
             <label className="block">
               <span className="eyebrow mb-2 block text-[0.62rem] text-stone">Region</span>
-              <select name="region" required defaultValue="Greater Accra" className="h-12 w-full border-0 border-b border-ink/30 bg-transparent text-base outline-none focus:border-ink">
+              <select name="region" required value={region} onChange={(e) => setRegion(e.target.value)} className="h-12 w-full border-0 border-b border-ink/30 bg-transparent text-base outline-none focus:border-ink">
                 {regions.map((r) => (
                   <option key={r}>{r}</option>
                 ))}
@@ -125,8 +155,15 @@ export function CheckoutForm({ defaults }: { defaults: { name: string; email: st
           <div className="border border-ink/15 bg-white/40 p-5">
             <p className="font-medium">Mobile Money (MTN, Telecel, AT) or card</p>
             <p className="mt-2 text-sm leading-relaxed text-stone">
-              After you place your order we’ll send you a payment request and confirm everything on WhatsApp. Your items are reserved for you
-              in the meantime.
+              You’ll pay securely on Paystack’s checkout page. Your items are reserved while you pay, and your receipt is emailed to you once
+              the payment goes through.
+            </p>
+            <p className="mt-4 flex flex-wrap gap-2">
+              {["MTN MoMo", "Telecel Cash", "AT Money", "Visa", "Mastercard"].map((m) => (
+                <span key={m} className="border border-ink/15 px-2 py-1 text-[0.65rem] tracking-[0.12em] uppercase">
+                  {m}
+                </span>
+              ))}
             </p>
           </div>
         </Section>
@@ -147,7 +184,7 @@ export function CheckoutForm({ defaults }: { defaults: { name: string; email: st
                   <span className="block font-medium">{i.name}</span>
                   <span className="text-xs text-stone">{[i.colour, i.size].filter(Boolean).join(" · ")}</span>
                 </span>
-                <span className="text-sm tabular-nums">{formatMoney(i.unitPrice * i.qty)}</span>
+                <span className="text-sm tabular-nums">{formatMoney(unitFor(i.variantId, i.unitPrice) * i.qty)}</span>
               </li>
             ))}
           </ul>
@@ -156,18 +193,71 @@ export function CheckoutForm({ defaults }: { defaults: { name: string; email: st
               <dt className="text-stone">Subtotal</dt>
               <dd className="tabular-nums">{formatMoney(subtotal)}</dd>
             </div>
+            {quote && quote.discount > 0 && (
+              <div className="flex justify-between text-accent">
+                <dt>{quote.discountLabel}</dt>
+                <dd className="tabular-nums">−{formatMoney(quote.discount)}</dd>
+              </div>
+            )}
             <div className="flex justify-between">
-              <dt className="text-stone">Delivery</dt>
-              <dd className="text-right text-stone">Confirmed on WhatsApp</dd>
+              <dt className="text-stone">Delivery · {region}</dt>
+              <dd className="text-right tabular-nums">
+                {!quote || quote.deliveryUnpriced ? <span className="text-stone">Confirmed on WhatsApp</span> : quote.deliveryFee === 0 ? "Free" : formatMoney(quote.deliveryFee)}
+              </dd>
             </div>
             <div className="flex items-baseline justify-between border-t border-line pt-4">
               <dt className="eyebrow">Total</dt>
-              <dd className="font-condensed text-3xl font-semibold tabular-nums">{formatMoney(subtotal)}</dd>
+              <dd className={cn("font-condensed text-3xl font-semibold tabular-nums transition-opacity", quoting && "opacity-50")}>{formatMoney(total)}</dd>
             </div>
           </dl>
+
+          {/* Discount code */}
+          <div className="mt-5 border-t border-line pt-5">
+            <label htmlFor="discount" className="eyebrow mb-2 block text-[0.62rem] text-stone">
+              Discount code
+            </label>
+            <div className="flex gap-2">
+              <input
+                id="discount"
+                value={codeInput}
+                onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    setAppliedCode(codeInput.trim() || null);
+                  }
+                }}
+                placeholder="e.g. REBORN10"
+                autoComplete="off"
+                className="h-11 min-w-0 flex-1 border border-ink/20 bg-paper px-3 text-sm tracking-[0.1em] uppercase outline-none focus:border-ink"
+              />
+              {appliedCode && !quote?.codeError ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAppliedCode(null);
+                    setCodeInput("");
+                  }}
+                  className={buttonClasses("outline", "sm", "h-11")}
+                >
+                  Remove
+                </button>
+              ) : (
+                <button type="button" onClick={() => setAppliedCode(codeInput.trim() || null)} disabled={!codeInput.trim()} className={buttonClasses("outline", "sm", "h-11")}>
+                  Apply
+                </button>
+              )}
+            </div>
+            {appliedCode && quote?.codeError && (
+              <p role="alert" className="mt-2 text-xs text-accent">
+                {quote.codeError}
+              </p>
+            )}
+            {appliedCode && quote && !quote.codeError && quote.discount > 0 && <p className="mt-2 text-xs text-emerald-700">Code applied: you save {formatMoney(quote.discount)}</p>}
+          </div>
           <button disabled={pending} className={cn(buttonClasses("solid", "lg", "mt-6 w-full"), "hover:bg-accent hover:border-accent hover:text-paper")}>
             {pending ? <Loader2 className="size-4 animate-spin" /> : <Lock className="size-3.5" strokeWidth={1.5} />}
-            {pending ? "Placing order" : `Place order — ${formatMoney(subtotal)}`}
+            {pending ? "Taking you to payment" : `Pay ${formatMoney(total)}`}
           </button>
           <p className="mt-3 text-center text-xs text-stone">
             By placing your order you agree to our{" "}

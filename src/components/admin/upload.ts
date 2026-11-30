@@ -31,7 +31,7 @@ async function downscale(file: File): Promise<Blob> {
   return new Promise((resolve) => canvas.toBlob((b) => resolve(b ?? file), type, 0.92));
 }
 
-export async function uploadImage(file: File, folder: "products" | "collections" = "products"): Promise<UploadedImage> {
+export async function uploadImage(file: File, folder: "products" | "collections" | "editorial" = "products"): Promise<UploadedImage> {
   const body = new FormData();
   body.append("file", await downscale(file), file.name);
   body.append("folder", folder);
