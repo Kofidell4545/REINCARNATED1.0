@@ -8,6 +8,8 @@ import * as schema from "@/db/schema";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
+  // Sign-in is accepted from the main domain and its www version (BETTER_AUTH_URL is the canonical one)
+  trustedOrigins: [process.env.BETTER_AUTH_URL, "https://reincarnated.store", "https://www.reincarnated.store"].filter((o): o is string => Boolean(o)),
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
