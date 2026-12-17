@@ -5,7 +5,8 @@ import { user } from "@/db/schema";
 import { SettingsForm, TeamPanel } from "@/components/admin/settings-form";
 import { AdminPage, PageHeader, Panel } from "@/components/admin/ui";
 import { emailEnabled } from "@/lib/email/send";
-import { paystackEnabled } from "@/lib/paystack";
+import { moolreMissing } from "@/lib/moolre";
+import { paymentProvider } from "@/lib/payment-provider";
 import { loadSettings } from "@/lib/settings-store";
 import { requireAdmin } from "@/lib/session";
 
@@ -30,7 +31,7 @@ export default async function SettingsPage() {
         <TeamPanel admins={admins} meId={me.id} />
         <Panel title="Connections" description="Set by your developer in the hosting settings (secret keys never appear here).">
           <ul className="space-y-2 text-sm">
-            <Status ok={paystackEnabled()} label="Paystack payments" detail={paystackEnabled() ? (process.env.PAYSTACK_SECRET_KEY?.startsWith("sk_live_") ? "Live mode" : "Test mode") : "Not connected"} />
+            <Status ok={paymentProvider() !== null} label="Online payments" detail={paymentsDetail()} />
             <Status ok={emailEnabled()} label="Order emails" detail={emailEnabled() ? `Sending from ${process.env.EMAIL_FROM}` : "Not connected: emails are only logged"} />
             <Status ok={Boolean(notify)} label="New-order emails go to" detail={notify || "Not set"} />
           </ul>
@@ -38,6 +39,15 @@ export default async function SettingsPage() {
       </div>
     </AdminPage>
   );
+}
+
+function paymentsDetail() {
+  const provider = paymentProvider();
+  if (provider === "moolre") return "Moolre";
+  const missing = moolreMissing();
+  const moolre = missing.length < 4 ? ` · Moolre still needs ${missing.join(", ")}` : "";
+  if (!provider) return `Not connected${moolre}`;
+  return `Paystack, ${process.env.PAYSTACK_SECRET_KEY?.startsWith("sk_live_") ? "live" : "test"} mode${moolre}`;
 }
 
 function Status({ ok, label, detail }: { ok: boolean; label: string; detail: string }) {

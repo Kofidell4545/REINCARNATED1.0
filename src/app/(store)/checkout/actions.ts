@@ -12,7 +12,7 @@ import { priceProduct } from "@/lib/pricing";
 import { loadLivePromotions } from "@/lib/promotions/store";
 import { getSession } from "@/lib/session";
 import { releaseExpiredOrders, startPayment } from "@/lib/orders/payments";
-import { paystackEnabled } from "@/lib/paystack";
+import { paymentProvider } from "@/lib/payment-provider";
 
 const phone = z
   .string()
@@ -24,7 +24,7 @@ const checkoutInput = z.object({
   customerName: z.string().trim().min(2, "Enter your full name").max(120),
   phone,
   whatsapp: phone,
-  // Required: Paystack sends the payment receipt here, and so do we
+  // Required: the payment receipt goes here
   email: z.email("Enter a valid email for your receipt"),
   region: z.string().trim().min(2, "Choose your region").max(60),
   city: z.string().trim().min(2, "Enter your town or city").max(80),
@@ -187,8 +187,8 @@ export async function placeOrder(raw: CheckoutInput): Promise<CheckoutResult> {
     }
     updateTag("catalog"); // stock changed
     const number = formatOrderNumber(result.order.number);
-    if (!paystackEnabled()) return { ok: true, number, id: result.order.id, payUrl: null };
-    // Order saved and stock reserved: now send the customer to Paystack. If that fails, the
+    if (!paymentProvider()) return { ok: true, number, id: result.order.id, payUrl: null };
+    // Order saved and stock reserved: now send the customer to the payment page. If that fails, the
     // order page offers "Complete payment" so the order isn't lost.
     const pay = await startPayment(result.order.id);
     return { ok: true, number, id: result.order.id, payUrl: pay.ok ? pay.url : null };
@@ -204,7 +204,7 @@ export async function placeOrder(raw: CheckoutInput): Promise<CheckoutResult> {
 /** "Complete payment" on the order page, for an order whose payment wasn't finished. */
 export async function resumePayment(orderId: string): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
   if (!z.uuid().safeParse(orderId).success) return { ok: false, error: "Order not found" };
-  if (!paystackEnabled()) return { ok: false, error: "Online payment isn’t available right now" };
+  if (!paymentProvider()) return { ok: false, error: "Online payment isn’t available right now" };
   return startPayment(orderId);
 }
 

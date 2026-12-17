@@ -11,7 +11,7 @@ import { Container } from "@/components/ui/container";
 import { buttonClasses } from "@/components/ui/button";
 import { formatMoney } from "@/lib/money";
 import { CompletePayment } from "@/components/store/complete-payment";
-import { paystackEnabled } from "@/lib/paystack";
+import { paymentInfo, paymentProvider } from "@/lib/payment-provider";
 import { RESERVATION_MINUTES } from "@/lib/orders/payments";
 
 export const metadata: Metadata = { title: "Your order", robots: { index: false } };
@@ -30,6 +30,7 @@ export default function OrderPage({ params, searchParams }: PageProps<"/order/[i
 async function OrderContent({ params, searchParams }: Pick<PageProps<"/order/[id]">, "params" | "searchParams">) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const cameBackUnpaid = sp.payment === "incomplete";
+  const checking = sp.payment === "checking" && typeof sp.reference === "string" ? sp.reference : null;
   if (!UUID.test(id)) notFound();
   const o = await db.query.order.findFirst({ where: eq(order.id, id), with: { items: { orderBy: [asc(orderItem.name)] } } });
   if (!o) notFound();
@@ -42,7 +43,7 @@ async function OrderContent({ params, searchParams }: Pick<PageProps<"/order/[id
         const first = o.customerName.split(" ")[0];
         const steps = [
           ["01", "Order placed", "Your items were reserved."],
-          ["02", "Payment", paid ? `Received${o.paymentMethod ? ` · ${o.paymentMethod}` : ""}.` : "Mobile Money or card via Paystack."],
+          ["02", "Payment", paid ? `Received${o.paymentMethod ? ` · ${o.paymentMethod}` : ""}.` : `${paymentInfo().summary}.`],
           ["03", "Delivery", "We’ll message you on WhatsApp when it’s on the way."],
         ];
         const reached = paid ? 2 : 1;
@@ -68,6 +69,14 @@ async function OrderContent({ params, searchParams }: Pick<PageProps<"/order/[id
               </p>
             ) : (
               <div className="mt-6 max-w-xl">
+                {checking && (
+                  <p role="status" className="mb-4 border-l-2 border-amber-600 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                    We’re still confirming your payment. If you approved it on your phone, please don’t pay again.{" "}
+                    <a href={`/checkout/callback?reference=${encodeURIComponent(checking)}`} className="font-medium underline">
+                      Check again
+                    </a>
+                  </p>
+                )}
                 {cameBackUnpaid && (
                   <p role="status" className="mb-4 border-l-2 border-amber-600 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                     Your payment didn’t go through or couldn’t be confirmed. You can try again below. If you were charged, message us with your order number and we’ll sort it out.
@@ -76,8 +85,8 @@ async function OrderContent({ params, searchParams }: Pick<PageProps<"/order/[id
                 <p className="text-lg leading-relaxed text-ink/75">
                   Your pieces are reserved for {RESERVATION_MINUTES / 60} hours. Complete payment to confirm your order.
                 </p>
-                {paystackEnabled() ? (
-                  <CompletePayment orderId={o.id} amount={formatMoney(o.total)} />
+                {paymentProvider() ? (
+                  <CompletePayment payment={paymentInfo()} orderId={o.id} amount={formatMoney(o.total)} />
                 ) : (
                   <p className="mt-4 text-sm text-stone">We’ll message you on WhatsApp at {o.whatsapp} with payment details.</p>
                 )}

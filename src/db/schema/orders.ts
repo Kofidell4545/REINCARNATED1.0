@@ -16,10 +16,10 @@ export const order = pgTable(
     userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
     status: orderStatus("status").notNull().default("pending"),
     paymentStatus: paymentStatus("payment_status").notNull().default("unpaid"),
-    /** Filled in when a payment provider is connected (Paystack / Hubtel). */
+    /** How the customer paid, e.g. "Mobile money (Moolre)" */
     paymentMethod: text("payment_method"),
     paymentReference: text("payment_reference"),
-    /** When payment was confirmed (Paystack verify or webhook) */
+    /** When payment was confirmed (provider check or webhook) */
     paidAt: timestamp("paid_at", { withTimezone: true }),
     /** When the "paid" emails went out: makes notifications send exactly once */
     notifiedAt: timestamp("notified_at", { withTimezone: true }),

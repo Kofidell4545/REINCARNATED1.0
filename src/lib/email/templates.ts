@@ -73,7 +73,7 @@ ${o.internalNote ? `<p style="margin:0 0 18px;padding:12px;background:#fff4e5;bo
 ${o.email ? `<tr><td style="color:#8a857d">Email</td><td>${esc(o.email)}</td></tr>` : ""}
 <tr><td style="color:#8a857d;vertical-align:top">Deliver to</td><td>${esc(o.address)}<br>${esc(o.city)}, ${esc(o.region)}</td></tr>
 ${o.notes ? `<tr><td style="color:#8a857d;vertical-align:top">Notes</td><td>${esc(o.notes)}</td></tr>` : ""}
-<tr><td style="color:#8a857d">Paid with</td><td>${esc(o.paymentMethod ?? "Paystack")} · ${esc(fmtDate(o.paidAt))}</td></tr>
+<tr><td style="color:#8a857d">Paid with</td><td>${esc(o.paymentMethod ?? "Online payment")} · ${esc(fmtDate(o.paidAt))}</td></tr>
 <tr><td style="color:#8a857d">Reference</td><td style="font-family:monospace;font-size:12px">${esc(o.paymentReference ?? "")}</td></tr>
 </table>
 ${itemsTable(o)}
@@ -87,7 +87,7 @@ ${itemsTable(o)}
     o.email ? `Email: ${o.email}` : "",
     `Deliver to: ${o.address}, ${o.city}, ${o.region}`,
     o.notes ? `Notes: ${o.notes}` : "",
-    `Paid with: ${o.paymentMethod ?? "Paystack"} · ${fmtDate(o.paidAt)} · Ref ${o.paymentReference ?? ""}`,
+    `Paid with: ${o.paymentMethod ?? "Online payment"} · ${fmtDate(o.paidAt)} · Ref ${o.paymentReference ?? ""}`,
     "",
     ...o.items.map((i) => `- ${i.name} (${[i.colour, i.size].filter(Boolean).join(", ")}) x${i.quantity} — ${formatMoney(i.unitPrice * i.quantity)}`),
     `Total paid: ${formatMoney(o.total)}`,

@@ -1,5 +1,6 @@
 "use client";
 
+import type { PaymentInfo } from "@/lib/payment-provider";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -30,7 +31,7 @@ const regions = [
   "Ahafo",
 ];
 
-export function CheckoutForm({ defaults }: { defaults: { name: string; email: string } }) {
+export function CheckoutForm({ defaults, payment }: { defaults: { name: string; email: string }; payment: PaymentInfo }) {
   const router = useRouter();
   const items = useCart();
   const [pending, start] = useTransition();
@@ -98,7 +99,7 @@ export function CheckoutForm({ defaults }: { defaults: { name: string; email: st
         return;
       }
       cart.clear();
-      // Paystack checkout (MoMo / card). Without a payment link, the order page offers "Complete payment".
+      // Hosted payment page. Without a payment link, the order page offers "Complete payment".
       if (res.payUrl) window.location.assign(res.payUrl);
       else router.push(`/order/${res.id}`);
     });
@@ -153,13 +154,13 @@ export function CheckoutForm({ defaults }: { defaults: { name: string; email: st
 
         <Section n="03" title="Payment">
           <div className="border border-ink/15 bg-white/40 p-5">
-            <p className="font-medium">Mobile Money (MTN, Telecel, AT) or card</p>
+            <p className="font-medium">{payment.summary}</p>
             <p className="mt-2 text-sm leading-relaxed text-stone">
-              You’ll pay securely on Paystack’s checkout page. Your items are reserved while you pay, and your receipt is emailed to you once
+              You’ll pay securely on {payment.name}’s payment page. Your items are reserved while you pay, and your receipt is emailed to you once
               the payment goes through.
             </p>
             <p className="mt-4 flex flex-wrap gap-2">
-              {["MTN MoMo", "Telecel Cash", "AT Money", "Visa", "Mastercard"].map((m) => (
+              {payment.methods.map((m) => (
                 <span key={m} className="border border-ink/15 px-2 py-1 text-[0.65rem] tracking-[0.12em] uppercase">
                   {m}
                 </span>

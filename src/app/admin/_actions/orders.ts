@@ -21,7 +21,7 @@ export async function setOrderStatus(id: string, status: "processing" | "dispatc
   return { ok: true };
 }
 
-/** For cash / bank transfer / MoMo sent directly: marks paid and sends the same emails as Paystack. */
+/** For cash / bank transfer / MoMo sent directly: marks paid and sends the same emails as an online payment. */
 export async function markPaidManually(id: string, method: string): Promise<Result> {
   await requireAdmin();
   const updated = await db
@@ -51,7 +51,7 @@ export async function cancelOrder(id: string): Promise<Result> {
       .update(order)
       .set({
         status: "cancelled",
-        internalNote: o.paymentStatus === "paid" ? "Cancelled after payment: refund the customer from the Paystack dashboard." : o.internalNote,
+        internalNote: o.paymentStatus === "paid" ? "Cancelled after payment: refund the customer from your payment provider’s dashboard." : o.internalNote,
       })
       .where(eq(order.id, id));
     return { ok: true as const };

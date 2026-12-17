@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Faq, InfoPage } from "@/components/store/info-page";
+import { paymentInfo } from "@/lib/payment-provider";
 import { getSettings } from "@/lib/settings-store";
 
 export const metadata: Metadata = { title: "FAQs" };
@@ -12,7 +13,7 @@ export default async function FaqPage() {
     <InfoPage eyebrow="Help" title="FAQs" current="/faq" intro="Quick answers about orders, sizing, payment and delivery.">
       <Faq
         items={[
-          { q: "How do I pay?", a: "Mobile Money (MTN, Telecel, AT) or card. After you place your order we send a payment request and confirm everything on WhatsApp." },
+          { q: "How do I pay?", a: `${paymentInfo().summary}. You pay on a secure payment page at checkout, and we message you on WhatsApp when your order ships.` },
           { q: "How long does delivery take?", a: <>Accra: {d.accraTime}. Other regions: {d.otherTime}. See <Link href="/delivery" className="underline">delivery info</Link>.</> },
           { q: "How do your pieces fit?", a: "Our tees and jerseys have a relaxed, boxy streetwear fit. If you prefer a closer fit, take one size down. Each product page lists the sizes in stock." },
           { q: "Can I exchange for a different size?", a: <>Yes. Unworn items with tags can be exchanged. See <Link href="/returns" className="underline">returns &amp; exchanges</Link>.</> },

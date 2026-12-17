@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Container } from "@/components/ui/container";
 import { CheckoutForm } from "@/components/store/checkout-form";
+import { paymentInfo } from "@/lib/payment-provider";
 import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
@@ -20,5 +21,5 @@ export default function CheckoutPage() {
 
 async function CheckoutWithUser() {
   const session = await getSession();
-  return <CheckoutForm defaults={{ name: session?.user.name ?? "", email: session?.user.email ?? "" }} />;
+  return <CheckoutForm payment={paymentInfo()} defaults={{ name: session?.user.name ?? "", email: session?.user.email ?? "" }} />;
 }

@@ -76,7 +76,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
               <div><dt className="text-xs text-stone">Status</dt><dd className="mt-1"><PaymentBadge status={o.paymentStatus} cancelled={o.status === "cancelled"} /></dd></div>
               <div><dt className="text-xs text-stone">Method</dt><dd className="mt-1">{o.paymentMethod ?? "—"}</dd></div>
               <div><dt className="text-xs text-stone">Paid at</dt><dd className="mt-1">{o.paidAt ? fmt.format(o.paidAt) : "—"}</dd></div>
-              <div><dt className="text-xs text-stone">Paystack reference</dt><dd className="mt-1 font-mono text-xs break-all">{o.paymentReference ?? "—"}</dd></div>
+              <div><dt className="text-xs text-stone">Payment reference</dt><dd className="mt-1 font-mono text-xs break-all">{o.paymentReference ?? "—"}</dd></div>
               <div><dt className="text-xs text-stone">Emails sent</dt><dd className="mt-1">{o.notifiedAt ? fmt.format(o.notifiedAt) : "—"}</dd></div>
             </dl>
           </Panel>

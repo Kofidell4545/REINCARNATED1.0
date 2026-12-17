@@ -62,7 +62,7 @@ export function OrderActions({ id, status, paid }: Props) {
         <button
           disabled={pending}
           onClick={() =>
-            run(() => cancelOrder(id), paid ? "Cancel this PAID order? Items go back in stock. Refund the customer from your Paystack dashboard." : "Cancel this order? Items go back in stock.")
+            run(() => cancelOrder(id), paid ? "Cancel this PAID order? Items go back in stock. Refund the customer from your payment provider’s dashboard." : "Cancel this order? Items go back in stock.")
           }
           className="eyebrow flex items-center gap-2 text-accent hover:underline"
         >

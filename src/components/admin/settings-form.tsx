@@ -89,7 +89,7 @@ export function SettingsForm({ initial }: { initial: StoreSettings }) {
         </div>
       </Panel>
 
-      <Panel title="Delivery" description="Fees are added at checkout and charged through Paystack. Leave both fees empty to arrange delivery with each customer instead.">
+      <Panel title="Delivery" description="Fees are added at checkout and included in the online payment. Leave both fees empty to arrange delivery with each customer instead.">
         <div className="grid gap-5 sm:grid-cols-3">
           <Field label="Greater Accra fee">
             <MoneyInput value={d.accraFee} onChange={(e) => setD({ ...d, accraFee: e.target.value })} placeholder="0.00" />
