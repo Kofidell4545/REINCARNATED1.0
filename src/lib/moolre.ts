@@ -13,8 +13,13 @@ export function moolreMissing() {
   return REQUIRED.filter((k) => !process.env[k]);
 }
 
-/** All four settings are needed: without the signing secret we'd miss customers who close the tab after paying. */
+/** Username, account and public key are enough to take payments. The signing secret adds the webhook,
+ *  which confirms payments for customers who close the tab before returning to the shop. */
 export function moolreEnabled() {
+  return moolreMissing().every((k) => k === "MOOLRE_WALLET_SECRET");
+}
+
+export function moolreWebhookEnabled() {
   return moolreMissing().length === 0;
 }
 

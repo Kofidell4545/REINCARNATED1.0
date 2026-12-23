@@ -1,12 +1,12 @@
 import { revalidateTag } from "next/cache";
-import { isValidMoolreSignature, moolreEnabled } from "@/lib/moolre";
+import { isValidMoolreSignature, moolreWebhookEnabled } from "@/lib/moolre";
 import { confirmPayment, isMoolreReference } from "@/lib/orders/payments";
 
 // Moolre → server notification. Each payment link carries this URL; also set it in Moolre → API Information:
 //   https://<your-domain>/api/webhooks/moolre
 // Confirms payments even if the customer closes the tab before returning to the shop.
 export async function POST(request: Request) {
-  if (!moolreEnabled()) return new Response("Payments not configured", { status: 503 });
+  if (!moolreWebhookEnabled()) return new Response("Payments not configured", { status: 503 });
 
   const raw = await request.text();
   if (!isValidMoolreSignature(raw, request.headers.get("x-moolre-signature"))) {

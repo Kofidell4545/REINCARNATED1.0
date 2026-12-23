@@ -4,7 +4,7 @@ import { paystackEnabled } from "@/lib/paystack";
 
 export type PaymentProvider = "moolre" | "paystack";
 
-/** Moolre takes over as soon as all its settings are present; until then Paystack (if set) keeps working. */
+/** Moolre takes over as soon as its username, account and public key are set; until then Paystack (if set) keeps working. */
 export function paymentProvider(): PaymentProvider | null {
   if (moolreEnabled()) return "moolre";
   if (paystackEnabled()) return "paystack";

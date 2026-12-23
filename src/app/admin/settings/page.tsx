@@ -43,8 +43,8 @@ export default async function SettingsPage() {
 
 function paymentsDetail() {
   const provider = paymentProvider();
-  if (provider === "moolre") return "Moolre";
   const missing = moolreMissing();
+  if (provider === "moolre") return missing.length ? "Moolre · add MOOLRE_WALLET_SECRET so payments confirm even if the customer closes the tab" : "Moolre";
   const moolre = missing.length < 4 ? ` · Moolre still needs ${missing.join(", ")}` : "";
   if (!provider) return `Not connected${moolre}`;
   return `Paystack, ${process.env.PAYSTACK_SECRET_KEY?.startsWith("sk_live_") ? "live" : "test"} mode${moolre}`;
